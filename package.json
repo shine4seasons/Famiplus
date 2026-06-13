@@ -1,0 +1,27 @@
+{
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "mongoose": "^8.13.0",
+    "multer": "^1.4.5-lts.2"
+  },
+  "name": "isd-code-01",
+  "version": "1.0.0",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js",
+    "check": "node scripts/check-syntax.js",
+    "backfill:file-metadata": "node scripts/backfill-file-metadata.js",
+    "backfill:folder-tree": "node scripts/backfill-folder-tree.js",
+    "test": "npm run check"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": ""
+}

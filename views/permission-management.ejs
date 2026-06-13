@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Permission Management</title>
+    <script src="/js/notification.js"></script>
+    <style>
+        .permission-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-left: 10px;
+            accent-color: #4CAF50;
+        }
+
+        .modal-content {
+            background-color: black;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 5px;
+            width: 80%;
+            max-width: 500px;
+            color: white;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .modal-buttons button:first-child {
+            background-color: #2C2C2C;
+            color: white;
+        }
+
+        .modal-buttons button:last-child {
+            background-color: #E6E6E6;
+                    color: black;
+        }
+
+        #deleteConfirmModal .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 0;
+            margin: 20px 40px;
+        }
+
+        #deleteConfirmModal .modal-buttons button {
+            min-width: 100px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <%- include('header') %>
+
+    <!-- Sidebar -->
+    <%- include('sidebar') %>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="logo">
+            <img id="an" src="/images/famiplus.png">
+            <div class="text">
+                <h1>FAMIPLUS</h1>
+                <h4>Management Website</h4> 
+            </div>
+        </div>
+
+       <div class="content">
+    <h1>Level&Permission Management</h1>
+    
+  
+    
+    <!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permission Table</title>
+
+</head>
+<body>
+
+
+<table id="permissionTable">
+    <thead>
+        <tr>
+            <th>Select</th>
+            <th>NO</th>
+            <th>LEVELID</th>
+            <th>LEVEL</th>
+            <th>PERMISSIONS</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- Data will be dynamically added here -->
+    </tbody>
+</table>
+<div style="margin-top: 10px; display: flex; justify-content: flex-start; gap: 10px;">
+    <button class="edit-btn" id="toggleAddBtn" onclick="toggleAdd()">Create</button>
+    <button class="edit-btn" onclick="toggleEdit()">Edit</button>
+    <button class="edit-btn" onclick="toggleDelete()">Delete</button>
+</div>
+
+<!-- Cancel button in a spacious area -->
+<div id="cancelEditContainer" style="margin-top: 20px; text-align: center; display: none;">
+    <button class="edit-btn" onclick="cancelEdits()">Cancel Edit</button>
+</div>
+
+<div id="editActions" style="margin-top: 20px; display: none; flex-direction: column; align-items: center; gap: 10px;"> <!-- Adjusted layout -->
+    
+    <button class="edit-btn" onclick="cancelEdits()">Cancel</button> <!-- Moved Cancel button below -->
+</div>
+
+<div id="addForm" class="hidden">
+    <div class="form-row">
+        <label for="levelInput">New Level:</label>
+        <input type="text" id="levelInput" placeholder="Enter Level">
+    </div>
+    <div class="form-row">
+        <label for="permissionSelect">Permissions:</label>
+        <select id="permissionSelect" multiple>
+            <!-- Options will be dynamically added here -->
+        </select>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteConfirmModal" class="modal">
+    <div class="modal-content">
+        <h4>Are you sure you want to delete these permissions?</h4>
+        <div class="modal-buttons">
+            <button class="edit-btn" onclick="confirmDelete()">Yes</button>
+            <button class="edit-btn" onclick="cancelDelete()">No</button>
+        </div>
+    </div>
+</div>
+<div id="notificationMessage" class="notification" style="display: none;"></div>
+<script>
+    const permissionsList = ["Access", "Access All", "Add", "Add All","Delete", "Delete All", "Admin"];
+    let isAddingRow = false;
+    let isEditingRow = null;
+   
+
+    async function fetchPermissions() {
+        try {
+            const response = await fetch('/permissions'); // Ensure the endpoint is correct
+            const data = await response.json();
+            renderPermissionsTable(data); // Call the render function after fetching data
+        } catch (error) {
+            console.error('Error fetching permissions:', error);
+            showNotification('Error fetching permissions.', 'error');
+        }
+    }
+
+    // Ensure renderPermissionsTable is defined and properly renders the table
+    function renderPermissionsTable(permissions) {
+        const tableBody = document.getElementById("permissionTable").querySelector("tbody");
+        tableBody.innerHTML = ''; // Clear existing data
+
+        permissions.forEach((permission, index) => {
+            const newRow = document.createElement("tr");
+
+            newRow.innerHTML = `
+                <td><input type="checkbox" class="permission-checkbox levelCheckbox" data-id="${permission._id}" ${permission.level === "none" ? "disabled" : ""}></td>
+                <td>${index + 1}</td>
+                <td>${permission._id === "none" ? "N/A" : `L-${index + 1}`}</td>
+                <td>${permission.level}</td>
+                <td>${permission.permissions.join(", ")}</td>
+            `;
+            tableBody.appendChild(newRow);
+        });
+    }
+
+    // Call fetchPermissions when the page loads
+    window.onload = async () => {
+        await fetchPermissions();
+    };
+
+    function toggleAdd() {
+        const tableBody = document.getElementById("permissionTable").querySelector("tbody");
+        const toggleAddBtn = document.getElementById("toggleAddBtn");
+
+        if (isAddingRow) {
+            // Remove the last row if it's in edit mode
+            const lastRow = tableBody.lastElementChild;
+            if (lastRow && lastRow.classList.contains("editable-row")) {
+                tableBody.removeChild(lastRow);
+            }
+            toggleAddBtn.textContent = "Create ";
+            isAddingRow = false;
+            return;
+        }
+
+        // Add a new editable row
+        const rowCount = tableBody.querySelectorAll("tr").length; // Correctly calculate the current row count
+        const newRow = document.createElement("tr");
+        newRow.classList.add("editable-row");
+
+        newRow.innerHTML = `
+            <td></td>
+            <td>${rowCount + 1}</td>
+            <td>L-${rowCount + 1}</td>
+            <td><input type="text" id="newLevelInput" placeholder="Enter Level" style="width: 100%;"></td>
+            <td>
+                <select id="newPermissionSelect" multiple style="width: 100%;">
+                    ${permissionsList.map(permission => `<option value="${permission}">${permission}</option>`).join("")}
+                </select>
+            </td>
+            <td><button class=edit-btn onclick="saveNewPermission()">Save</button></td>
+        `;
+
+        tableBody.appendChild(newRow);
+        toggleAddBtn.textContent = "Cancel";
+        isAddingRow = true;
+    }
+
+    function saveNewPermission() {
+        const levelInput = document.getElementById("newLevelInput").value;
+        const permissionSelect = document.getElementById("newPermissionSelect");
+        const selectedPermissions = Array.from(permissionSelect.selectedOptions).map(option => option.value);
+
+        if (!levelInput.trim()) {
+            showNotification("Please enter a Level name.", "error");
+            return;
+        }
+
+        if (selectedPermissions.length === 0) {
+            showNotification("Please select at least one permission.", "error");
+            return;
+        }
+
+        // Add the new permission to the table
+        const tableBody = document.getElementById("permissionTable").querySelector("tbody");
+        const rowCount = tableBody.querySelectorAll("tr").length; // Correctly calculate the current row count
+        const newRow = document.createElement("tr");
+
+        newRow.innerHTML = `
+            <td><input type="checkbox" class="permission-checkbox levelCheckbox"></td>
+            <td>${rowCount}</td>
+            <td>L-${rowCount}</td>
+            <td>${levelInput}</td>
+            <td>${selectedPermissions.join(", ")}</td>
+        `;
+
+        // Replace the editable row with the new row
+        const editableRow = document.querySelector(".editable-row");
+        tableBody.replaceChild(newRow, editableRow);
+
+        // Send data to the server
+        fetch('/permissions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ level: levelInput, permissions: selectedPermissions }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Permission added:', data);
+            showNotification("Permission added successfully!", "success");
+            fetchPermissions(); // Reload the table to ensure consistent numbering
+        })
+        .catch(error => {
+            console.error('Error adding permission:', error);
+            showNotification("Error adding permission.", "error");
+        });
+
+        // Reset the button state
+        const toggleAddBtn = document.getElementById("toggleAddBtn");
+        toggleAddBtn.textContent = "Create Permission";
+        isAddingRow = false;
+    }
+
+    let permissionsToDelete = [];
+
+    function toggleDelete() {
+        const checkboxes = document.querySelectorAll('.levelCheckbox:checked');
+        permissionsToDelete = Array.from(checkboxes).map(checkbox => checkbox.dataset.id);
+
+        if (permissionsToDelete.length === 0) {
+            showNotification('Please select permissions to delete', 'error');
+            return;
+        }
+
+        // Show confirmation box
+        document.getElementById('deleteConfirmModal').style.display = 'block';
+    }
+
+    async function confirmDelete() {
+        try {
+            const response = await fetch('/permissions', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ levelIds: permissionsToDelete }),
+            });
+
+            if (response.ok) {
+                showNotification('Selected permissions deleted successfully!', 'success');
+                fetchPermissions(); // Reload the table
+            } else {
+                showNotification('Failed to delete permissions.', 'error');
+            }
+        } catch (error) {
+            showNotification('Error deleting permissions.', 'error');
+        } finally {
+            hideModal('deleteConfirmModal'); // Hide confirmation box
+        }
+    }
+
+    function cancelDelete() {
+        hideModal('deleteConfirmModal');
+        permissionsToDelete = []; // Clear the list
+    }
+
+    function editLevel(index, currentLevel, currentPermissions) {
+        if (isEditingRow !== null) {
+            showNotification("Please save or cancel the current edit before editing another row.", "error");
+            return;
+        }
+
+        const tableBody = document.getElementById("permissionTable").querySelector("tbody");
+        const row = tableBody.children[index];
+        isEditingRow = index;
+
+        const levelCell = row.children[3];
+        const permissionsCell = row.children[4];
+        const actionsCell = row.children[5];
+
+        // Replace level cell with input
+        levelCell.innerHTML = `<input type="text" id="editLevelInput" value="${currentLevel}" style="width: 100%;">`;
+
+        // Replace permissions cell with multi-select
+        const permissionsSelect = document.createElement("select");
+        permissionsSelect.id = "editPermissionsSelect";
+        permissionsSelect.multiple = true;
+        permissionsSelect.style.width = "100%";
+
+        permissionsList.forEach(permission => {
+            const option = document.createElement("option");
+            option.value = permission;
+            option.textContent = permission;
+            if (currentPermissions.split(",").includes(permission)) {
+                option.selected = true;
+            }
+            permissionsSelect.appendChild(option);
+        });
+
+        permissionsCell.innerHTML = '';
+        permissionsCell.appendChild(permissionsSelect);
+
+        // Replace actions cell with Save/Cancel buttons
+        actionsCell.innerHTML = `
+            <button class="save-btn" onclick="saveLevel(${index})">Save</button>
+            <button class="edit-btn" onclick="cancelEdit(${index}, '${currentLevel}', '${currentPermissions}')">Cancel</button>
+        `;
+    }
+
+    function saveLevel(index) {
+        const tableBody = document.getElementById("permissionTable").querySelector("tbody");
+        const row = tableBody.children[index];
+        const permissionId = row.querySelector('.levelCheckbox').dataset.id;
+
+        const levelInput = document.getElementById("editLevelInput").value.trim();
+        const permissionsSelect = document.getElementById("editPermissionsSelect");
+        const selectedPermissions = Array.from(permissionsSelect.selectedOptions).map(option => option.value);
+
+        if (!permissionId) {
+            showNotification("Permission ID not found. Please refresh the page and try again.", "error");
+            return;
+        }
+
+        if (!levelInput) {
+            showNotification("Level name cannot be empty.", "error");
+            return;
+        }
+
+        if (selectedPermissions.length === 0) {
+            showNotification("Please select at least one permission.", "error");
+            return;
+        }
+
+        fetch(`/permissions/${permissionId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                level: levelInput.trim(),
+                permissions: selectedPermissions,
+            }),
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showNotification("Level updated successfully.", "success");
+                fetchPermissions(); // Reload the table
+            } else {
+                showNotification(data.message || "Failed to update permission.", "error");
+            }
+        })
+        .catch(error => {
+            console.error('Error updating level:', error);
+            showNotification("An error occurred while updating the permission.", "error");
+        });
+    }
+
+    function cancelEdit(index, originalLevel, originalPermissions) {
+        const tableBody = document.getElementById("permissionTable").querySelector("tbody");
+        const row = tableBody.children[index];
+
+        row.children[3].textContent = originalLevel;
+        row.children[4].textContent = originalPermissions;
+        row.children[5].innerHTML = `
+            <button class="edit-btn" onclick="editLevel(${index}, '${originalLevel}', '${originalPermissions}')">Edit</button>
+        `;
+
+        isEditingRow = null;
+    }
+
+    function toggleEdit() {
+        const table = document.getElementById("permissionTable");
+        const rows = table.getElementsByTagName("tr");
+        const editButton = document.querySelector('.edit-btn[onclick="toggleEdit()"]');
+        const cancelEditContainer = document.getElementById("cancelEditContainer");
+
+        if (isEditing) {
+            // Exit edit mode: restore original content
+            for (let i = 1; i < rows.length; i++) {
+                const cells = rows[i].getElementsByTagName("td");
+                const levelInput = cells[3].querySelector("input");
+                const permissionsSelect = cells[4].querySelector("select");
+
+                if (levelInput) {
+                    cells[3].textContent = levelInput.value; // Restore level
+                }
+                if (permissionsSelect) {
+                    const selectedPermissions = Array.from(permissionsSelect.selectedOptions).map(option => option.value);
+                    cells[4].textContent = selectedPermissions.join(", "); // Restore permissions
+                }
+            }
+            cancelEditContainer.style.display = "none"; // Hide Cancel button
+            editButton.textContent = "Edit"; // Reset Edit button text
+        } else {
+            
+            // Enter edit mode: replace content with input fields
+            for (let i = 1; i < rows.length; i++) {
+                const cells = rows[i].getElementsByTagName("td");
+
+                const levelCell = cells[3];
+                const permissionsCell = cells[4];
+
+                // Replace level cell with input
+                const levelInput = document.createElement("input");
+                levelInput.type = "text";
+                levelInput.value = levelCell.textContent;
+                levelInput.style.width = "100%";
+                levelCell.innerHTML = '';
+                levelCell.appendChild(levelInput);
+
+                // Replace permissions cell with multi-select
+                const permissionsSelect = document.createElement("select");
+                permissionsSelect.multiple = true;
+                permissionsSelect.style.width = "100%";
+
+                permissionsList.forEach(permission => {
+                    const option = document.createElement("option");
+                    option.value = permission;
+                    option.textContent = permission;
+                    if (permissionsCell.textContent.split(", ").includes(permission)) {
+                        option.selected = true;
+                    }
+                    permissionsSelect.appendChild(option);
+                });
+
+                permissionsCell.innerHTML = '';
+                permissionsCell.appendChild(permissionsSelect);
+            }
+            cancelEditContainer.style.display = "block"; // Show Cancel button
+            editButton.textContent = "Save"; // Change Edit button text to Save
+        }
+
+        isEditing = !isEditing; // Toggle editing state
+    }
+
+    async function saveEdits() {
+        const table = document.getElementById("permissionTable");
+        const rows = table.getElementsByTagName("tr");
+
+        for (let i = 1; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName("td");
+            const levelInput = cells[3].querySelector("input");
+            const permissionsSelect = cells[4].querySelector("select");
+
+            const updatedLevel = levelInput.value.trim();
+            const updatedPermissions = Array.from(permissionsSelect.selectedOptions).map(option => option.value);
+
+            if (!updatedLevel) {
+                showNotification("Level name cannot be empty.", "error");
+                return;
+            }
+
+            if (updatedPermissions.length === 0) {
+                showNotification("Please select at least one permission.", "error");
+                return;
+            }
+
+            // Send update request to the server
+            try {
+                const response = await fetch(`/permissions`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        level: updatedLevel,
+                        permissions: updatedPermissions,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showNotification(data.message, "success");
+                } else {
+                    showNotification(data.message || "Failed to update permission.", "error");
+                }
+            } catch (error) {
+                showNotification("Error updating permission.", "error");
+                console.error("Error updating permission:", error);
+            }
+        }
+
+        toggleEdit(); // Exit editing mode
+    }
+
+    function cancelEdits() {
+        fetchPermissions(); // Reload the table to discard changes
+        const cancelEditContainer = document.getElementById("cancelEditContainer");
+        const editButton = document.querySelector('.edit-btn[onclick="toggleEdit()"]');
+        cancelEditContainer.style.display = "none"; // Hide Cancel button
+        editButton.textContent = "Edit"; // Reset Edit button text
+        isEditing = false; // Reset editing state
+    }
+
+    window.onload = fetchPermissions;
+
+    let isEditMode = false;
+
+    function toggleEdit() {
+        const table = document.getElementById("permissionTable");
+        const rows = table.getElementsByTagName("tr");
+        const editButton = document.querySelector('.edit-btn[onclick="toggleEdit()"]');
+
+        if (isEditMode) {
+            // Save changes to the database
+            const updates = [];
+            for (let i = 1; i < rows.length; i++) {
+                const cells = rows[i].getElementsByTagName("td");
+                const permissionId = cells[0].querySelector("input").dataset.id;
+                const levelInput = cells[3].querySelector("input");
+                const permissionsSelect = cells[4].querySelector("select");
+
+                if (levelInput && permissionsSelect) {
+                    const updatedLevel = levelInput.value.trim();
+                    const updatedPermissions = Array.from(permissionsSelect.selectedOptions).map(option => option.value);
+
+                    if (!updatedLevel ) {
+                        showNotification("Level name must be filed", "error");
+                        return;
+                    }
+
+                    updates.push({
+                        id: permissionId,
+                        level: updatedLevel,
+                        permissions: updatedPermissions,
+                    });
+                }
+            }
+
+            // Send updates to the server
+            Promise.all(updates.map(update => {
+                return fetch(`/permissions/${update.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        level: update.level,
+                        permissions: update.permissions,
+                    }),
+                });
+            }))
+            .then(() => {
+                showNotification("Permissions updated successfully.", "success");
+                fetchPermissions(); // Reload the table
+                toggleEditMode(false);
+            })
+            .catch(error => {
+                console.error("Error updating permissions:", error);
+                showNotification("Error updating permissions.", "error");
+            });
+        } else {
+            // Enter edit mode
+            for (let i = 1; i < rows.length; i++) {
+                const cells = rows[i].getElementsByTagName("td");
+
+                const levelCell = cells[3];
+                const permissionsCell = cells[4];
+
+                // Replace level cell with input
+                const levelInput = document.createElement("input");
+                levelInput.type = "text";
+                levelInput.value = levelCell.textContent;
+                levelInput.style.width = "100%";
+                levelCell.innerHTML = '';
+                levelCell.appendChild(levelInput);
+
+                // Replace permissions cell with multi-select
+                const permissionsSelect = document.createElement("select");
+                permissionsSelect.multiple = true;
+                permissionsSelect.style.width = "100%";
+
+                permissionsList.forEach(permission => {
+                    const option = document.createElement("option");
+                    option.value = permission;
+                    option.textContent = permission;
+                    if (permissionsCell.textContent.split(", ").includes(permission)) {
+                        option.selected = true;
+                    }
+                    permissionsSelect.appendChild(option);
+                });
+
+                permissionsCell.innerHTML = '';
+                permissionsCell.appendChild(permissionsSelect);
+            }
+            toggleEditMode(true);
+        }
+    }
+
+    function toggleEditMode(enable) {
+        const editButton = document.querySelector('.edit-btn[onclick="toggleEdit()"]');
+        isEditMode = enable;
+        editButton.textContent = enable ? "Save" : "Edit";
+    }
+
+    window.onload = fetchPermissions;
+
+    // Ensure database connection is established before rendering the page
+    mongoose.connection.on('connected', () => {
+        console.log('Database connected for permission-management page');
+    });
+
+    mongoose.connection.on('error', (err) => {
+        console.error('Database connection error:', err);
+        showNotification('Database connection error. Please try again later.', 'error');
+    });
+
+    let isEditing = false;
+    let levels = []; // To store permission levels
+
+    // Function to fetch permission levels from the server
+    async function fetchLevels() {
+        try {
+            const response = await fetch('/permissions');
+            const data = await response.json();
+            levels = data.map(permission => permission.level); // Store levels, including "none"
+            renderPermissionsTable(data); // Render table after fetching levels
+        } catch (error) {
+            showNotification('Error fetching levels.', 'error');
+        }
+    }
+
+    // Function to render the permissions table
+    function renderPermissionsTable(permissions) {
+        const tableBody = document.getElementById("permissionTable").querySelector("tbody");
+        tableBody.innerHTML = ''; // Clear existing data
+
+        permissions.forEach((permission, index) => {
+            const newRow = document.createElement("tr");
+
+            newRow.innerHTML = `
+                <td><input type="checkbox" class="permission-checkbox levelCheckbox" data-id="${permission._id}" ${permission.level === "none" ? "disabled" : ""}></td>
+                <td>${index + 1}</td>
+                <td>${permission._id === "none" ? "N/A" : `L-${index + 1}`}</td>
+                <td>${permission.level}</td>
+                <td>${permission.permissions.join(", ")}</td>
+            `;
+            tableBody.appendChild(newRow);
+        });
+    }
+
+    // Call fetchLevels when the page loads
+    window.onload = async () => {
+        await fetchLevels();
+    };
+
+    function hideModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    function confirmDelete() {
+        const checkboxes = document.querySelectorAll('.levelCheckbox:checked');
+        const selectedLevels = Array.from(checkboxes).map(checkbox => checkbox.dataset.id);
+
+        fetch('/permissions', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ levelIds: selectedLevels }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            showNotification('Permissions deleted successfully', 'success');
+            hideModal('deleteConfirmModal');
+            setTimeout(() => location.reload(), 1000);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Error deleting permissions', 'error');
+            hideModal('deleteConfirmModal');
+        });
+    }
+
+    function cancelDelete() {
+        hideModal('deleteConfirmModal');
+    }
+</script>
+</body>
+</html>
+</div>
+</div>
+</body>
+</html>

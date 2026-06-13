@@ -1,0 +1,41 @@
+<link rel="stylesheet" href="/css/global.css">
+<div class="header">
+    <div class="m">
+      
+        <a href="#"><img src="/images/logo.png" width="100%"></a>
+    </div>
+   
+    <div class="icons">
+       
+        <a href="#"><i class="fa-regular fa-bell"></i></a>
+        
+        <div class="username-container">
+            <% if (isLoggedIn) { %>
+                <span class="username-display">Hello, <%= username %></span>
+                <button type="button" class="logout-btn" onclick="handleLogout()">Logout</button>
+            <% } else { %>
+                <span class="username-display">Hello, Guest</span>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+function handleLogout() {
+    fetch('/logout', {
+        method: 'POST',
+        credentials: 'same-origin'
+    })
+    .then(response => {
+        if (response.redirected) {
+            window.location.href = response.url;
+        } else {
+            window.location.href = '/login';
+        }
+    })
+    .catch(error => {
+        console.error('Logout error:', error);
+        alert('Error logging out. Please try again.');
+    });
+}
+</script>

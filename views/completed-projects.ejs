@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Completed Projects - FamiPlus</title>
+    <script src="/js/notification.js"></script>
+    <style>
+        .project-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-left: 10px;
+            accent-color: #4CAF50;
+        }
+        .project-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .project-content {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+            gap: 10px;
+        }
+        .project-details {
+            margin-left: 20px;
+            color: #666;
+        }
+        .fixed-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .fixed-button .btn {
+            padding: 12px 24px;
+            font-size: 16px;
+        }
+        .modal-content {
+            background-color: black;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 5px;
+            width: 80%;
+            max-width: 500px;
+            color: white;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .modal-buttons button:first-child {
+            background-color: #2C2C2C;
+            color: white;
+        }
+
+        .modal-buttons button:last-child {
+            background-color: #E6E6E6;
+            color: black;
+        }
+
+        #undoneConfirmModal .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 0;
+            margin: 20px 40px;
+        }
+
+        #undoneConfirmModal .modal-buttons button {
+            min-width: 100px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <%- include('header') %>
+
+    <!-- Sidebar -->
+    <%- include('sidebar') %>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="logo">
+            <img id="an" src="/images/famiplus.png">
+            <div class="text">
+                <h1>FAMIPLUS</h1>
+                <h4>Management Website</h4> 
+            </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="content">
+            <h1>Completed Projects</h1>
+            <div class="projects" id="projectsContainer">
+                <!-- Projects will be loaded here dynamically -->
+            </div>
+        </div>
+
+        <!-- Fixed position Undone button - only visible with Delete All permission -->
+        <% if (locals.permissions && locals.permissions.includes('Admin')) { %>
+            <div class="fixed-button">
+                <button id="undone-btn" class="btn edit-btn">Undone</button>
+            </div>
+        <% } %>
+
+        <!-- Undone Confirmation Modal -->
+        <div id="undoneConfirmModal" class="modal">
+            <div class="modal-content">
+                <h4>Are you sure you want to mark these projects as active?</h4>
+                <div class="modal-buttons">
+                    <button class="edit-btn" onclick="confirmUndone()">Yes</button>
+                    <button class="edit-btn" onclick="hideModal('undoneConfirmModal')">No</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="notificationMessage" class="notification" style="display: none;"></div>
+    </div>
+
+    <script>
+        async function loadCompletedProjects() {
+            try {
+                const response = await fetch('/projects?done=true');
+                const projects = await response.json();
+                
+                const projectsContainer = document.getElementById('projectsContainer');
+                projectsContainer.innerHTML = '';
+                
+                if (projects.length === 0) {
+                    projectsContainer.innerHTML = '<p>No completed projects found.</p>';
+                    return;
+                }
+
+                projects.forEach(project => {
+                    const projectDiv = document.createElement('div');
+                    projectDiv.className = 'project-item';
+                    
+                    // Check if the Delete All permission exists in the page
+                    const hasDeletePermission = document.querySelector('[data-permission="Delete All"]') !== null;
+                    
+                    const checkboxHtml = hasDeletePermission 
+                        ? `<input type="checkbox" class="project-checkbox" data-id="${project._id}">`
+                        : '';
+
+                    projectDiv.innerHTML = `
+                        <div class="project-content">
+                            <i class="fa-regular fa-folder"></i>
+                            <span>${project.name}</span>
+                            <div class="project-details">
+                                <small>Category: ${project.category || 'N/A'}</small><br>
+                                <small>Type: ${project.type || 'N/A'}</small>
+                            </div>
+                        </div>
+                        ${checkboxHtml}
+                    `;
+                    projectsContainer.appendChild(projectDiv);
+                });
+            } catch (error) {
+                console.error('Error loading completed projects:', error);
+                showNotification('Error loading completed projects', 'error');
+            }
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showNotification(message, type) {
+            const notification = document.getElementById('notificationMessage');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Only add event listener if undone button exists
+        const undoneBtn = document.getElementById('undone-btn');
+        if (undoneBtn) {
+            undoneBtn.addEventListener('click', function() {
+                const selectedCheckboxes = document.querySelectorAll('.project-checkbox:checked');
+                if (selectedCheckboxes.length === 0) {
+                    showNotification('Please select projects to mark as active', 'error');
+                    return;
+                }
+                document.getElementById('undoneConfirmModal').style.display = 'block';
+            });
+        }
+
+        async function confirmUndone() {
+            const selectedCheckboxes = document.querySelectorAll('.project-checkbox:checked');
+            const projectIds = Array.from(selectedCheckboxes).map(checkbox => checkbox.dataset.id);
+
+            try {
+                const response = await fetch('/undone-projects', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ projectIds })
+                });
+
+                if (response.ok) {
+                    showNotification('Projects marked as active successfully', 'success');
+                    hideModal('undoneConfirmModal');
+                    setTimeout(() => loadCompletedProjects(), 1000);
+                } else {
+                    throw new Error('Failed to mark projects as active');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error marking projects as active', 'error');
+                hideModal('undoneConfirmModal');
+            }
+        }
+
+        window.onload = loadCompletedProjects;
+    </script>
+
+    <!-- Hidden element to check permissions -->
+    <% if (locals.permissions && locals.permissions.includes('Delete All')) { %>
+        <div data-permission="Delete All" style="display: none;"></div>
+    <% } %>
+</body>
+</html>

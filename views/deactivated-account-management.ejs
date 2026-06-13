@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Deactivated Account Management</title>
+    <script src="/js/notification.js"></script>
+    <style>
+        .account-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-left: 10px;
+            accent-color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <%- include('header') %>
+
+    <!-- Sidebar -->
+    <%- include('sidebar') %>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="logo">
+            <img id="an" src="/images/famiplus.png">
+            <div class="text">
+                <h1>FAMIPLUS</h1>
+                <h4>Management Website</h4> 
+            </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="content">
+            <h1>Deactivated Account Management</h1>
+            <h3>Accounts</h3>
+            <div class="accounts">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Select</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Position</th>
+                            <th>Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% accounts.forEach(account => { %>
+                            <tr>
+                                <td><input type="checkbox" class="account-checkbox" data-id="<%= account._id %>"></td>
+                                <td><%= account.username %></td>
+                                <td><%= account.email %></td>
+                                <td><%= account.position %></td>
+                                <td><%= account.level %></td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <button id="activate-accounts" class="btn edit-btn">Activate</button>
+    </div>
+
+    <div id="notificationMessage" class="notification" style="display: none;"></div>
+
+    <script>
+        const activateButton = document.getElementById('activate-accounts');
+        const checkboxes = document.querySelectorAll('.account-checkbox');
+        const successMessage = document.getElementById('success-message');
+        const errorMessage = document.getElementById('error-message');
+
+        activateButton.addEventListener('click', async () => {
+            const selectedAccountIds = Array.from(checkboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.dataset.id);
+
+            if (selectedAccountIds.length === 0) {
+                showNotification('No accounts selected. Please select at least one account.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/activate-accounts', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ accountIds: selectedAccountIds }),
+                });
+
+                if (response.ok) {
+                    showNotification('Selected accounts activated successfully!', 'success');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    const error = await response.json();
+                    showNotification(`Error: ${error.message}`, 'error');
+                }
+            } catch (err) {
+                console.error('Error activating accounts:', err);
+                showNotification('An error occurred while activating the accounts.', 'error');
+            }
+        });
+
+        // Replace database connection link
+        mongoose.connect('mongodb://new-database-link:27017/your_database_name', {
+            useNewUrlParser: true,
+            useUnifiedTopology: true
+        }).then(() => {
+            console.log('Database connected for deactivated-account-management page');
+        }).catch((error) => {
+            console.error('Database connection error:', error);
+        });
+    </script>
+
+
+</body>
+</html>

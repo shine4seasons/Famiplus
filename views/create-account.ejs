@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>FamiPlus - Management Website</title>
+    <script src="/js/notification.js"></script>
+   
+</head>
+<body>
+
+    <!-- Header -->
+    <%- include('header') %>
+
+    <!-- Sidebar -->
+    <%- include('sidebar') %>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="logo">
+            <img id="an" src="/images/famiplus.png">
+            <div class="text">
+                <h1>FAMIPLUS</h1>
+                <h4>Management Website</h4> 
+            </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="content"> 
+            <form id="createAccountForm">
+                <h1>Creating New Account </h1>  
+                <div class="container">
+                    <h4 style="text-align: center;">Account Information Form</h4>
+                    
+                    <div class="form-group">
+                       <h4>Fullname</h4>
+                        <input placeholder="Nguyen Van A..." type="text" id="username">
+                    </div>
+
+                    <div class="form-group">
+                        <h4>Email</h4>
+                        <input placeholder="...famiplus@gmail.com" id="email">
+                        <span id="emailError" class="error-message"></span> <!-- Error message for email -->
+                    </div>
+
+                    <div class="form-group">
+                        <h4>Password</h4>
+                        <input placeholder="Enter password" type="password" id="password">
+                        <span id="passwordError" class="error-message" style="color: red; font-size: 14px; display: block; text-align: center;"></span> <!-- Error message for password -->
+                    </div>
+
+                    <div class="form-group">
+                        <h4>Date of Birth</h4>
+                        <input id="dob" placeholder="YYYY-MM-DD">
+                        <span id="dobError" class="error-message"></span> <!-- Error message for date of birth -->
+                    </div>
+
+                    <div class="form-group">
+                        <h4>Specific Job Position</h4>
+                        <input placeholder="Leader of financial..." type="text" id="position">
+                    </div>
+
+                    <div class="form-group">
+                        <h4>Level (Optional)</h4>
+                        <select id="levelSelect" onchange="loadPermissionsForLevel()">
+                           
+                            <!-- Levels will be dynamically added here -->
+                        </select>
+                        <span id="levelError" class="error-message"></span> <!-- Error message for level -->
+                    </div>
+
+                    <label for="Permission">Pre-configured permissions for the selected level</label>
+                    <div class="permissions" id="permissionsContainer">
+                        <!-- Permissions will be dynamically displayed here -->
+                    </div>
+             
+                    <button type='submit' class="create-btn">Create</button>
+                    <span id="formError" class="error-message" style="color: red; display: block; text-align: center;"></span> <!-- General error message -->
+                </div>
+            </form>
+            <!-- Update notification element -->
+            <div id="notificationMessage" class="notification"></div>
+           
+        </div>
+    </div>
+    <script > 
+        function restrictCheckboxes(checkbox) {
+    const checkboxes = document.querySelectorAll('input[name="role"]');
+    checkboxes.forEach((cb) => {
+        if (cb !== checkbox) {
+            cb.checked = false;
+        }
+    });
+}
+
+// Validate email format
+function validateEmail(email) {
+    const emailPattern = /^[a-zA-Z0-9._-]+famiplus\@gmail\.com$/;
+    return emailPattern.test(email);
+}
+
+// Validate password format
+function validatePassword(password) {
+    // Password must be at least 6 characters long and include both letters and numbers
+    const passwordPattern = /^(?=.*[a-zA-Z])(?=.*\d)[A-Za-z\d]{6,}$/;
+    return passwordPattern.test(password);
+}
+
+// Check if the user is at least 18 years old
+function validateAge(dob) {
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+    }
+    return age >= 18;
+}
+
+// Validate date format
+function validateDateFormat(dob) {
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/; // YYYY-MM-DD format
+    return datePattern.test(dob);
+}
+
+async function fetchLevels() {
+    try {
+        const response = await fetch('/permissions');
+        const levels = await response.json();
+        const levelSelect = document.getElementById('levelSelect');
+
+        levels.forEach(level => {
+            const option = document.createElement('option');
+            option.value = level.level;
+            option.textContent = level.level;
+            option.dataset.permissions = JSON.stringify(level.permissions); // Store permissions in data attribute
+            levelSelect.appendChild(option);
+        });
+    } catch (error) {
+        console.error('Error fetching levels:', error);
+    }
+}
+
+function loadPermissionsForLevel() {
+    const levelSelect = document.getElementById('levelSelect');
+    const selectedOption = levelSelect.options[levelSelect.selectedIndex];
+    const permissionsContainer = document.getElementById('permissionsContainer');
+
+    // Clear previous permissions
+    permissionsContainer.innerHTML = '';
+
+    if (selectedOption && selectedOption.dataset.permissions) {
+        const permissions = JSON.parse(selectedOption.dataset.permissions);
+
+        // Display permissions as a list
+        const ul = document.createElement('ul');
+        permissions.forEach(permission => {
+            const li = document.createElement('li');
+            li.textContent = permission;
+            ul.appendChild(li);
+        });
+        permissionsContainer.appendChild(ul);
+    }
+}
+
+document.getElementById('createAccountForm').addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    // Clear previous messages
+    document.getElementById('emailError').textContent = '';
+    document.getElementById('passwordError').textContent = '';
+    document.getElementById('dobError').textContent = '';
+    document.getElementById('formError').textContent = '';
+    document.getElementById('levelError').textContent = '';
+
+    // Get form data
+    const username = document.getElementById('username').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const dob = document.getElementById('dob').value;
+    const level = document.getElementById('levelSelect').value || "";
+    const position = document.getElementById('position').value;
+
+    if (!username || !email || !password || !dob) {
+        showNotification('Please fill out all the required fields.', 'error');
+        return;
+    }
+
+    // Validate date format
+    if (!validateDateFormat(dob)) {
+        showNotification('Invalid date format. Please use YYYY-MM-DD.', 'error');
+        return;
+    }
+
+    // Check if the email validation function is used
+    if (!validateEmail(email)) {
+        showNotification('Email adress must end with "@famiplus @gmail.com".', 'error');
+        return;
+    }
+
+    // Validate password format
+    if (!validatePassword(password)) {
+        showNotification('Password must be at least 6 characters long, include numbers (0-9) and letters (A-Z) or (a-z)', 'error');
+        return;
+    }
+
+    // Check if the email already exists in the database
+    try {
+        const emailCheckResponse = await fetch(`/check-email?email=${encodeURIComponent(email)}`);
+        const emailCheckData = await emailCheckResponse.json();
+
+        if (!emailCheckResponse.ok || emailCheckData.exists) {
+            showNotification('Email already exists.', 'error');
+            return;
+        }
+    } catch (error) {
+        console.error('Error checking email existence:', error);
+        showNotification('An error occurred while checking email existence.', 'error');
+        return;
+    }
+
+    try {
+        const response = await fetch('/create-account', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, email, password, position, level, dob }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showNotification('Account created successfully!', 'success');
+            setTimeout(() => {
+                window.location.href = '/account-management';
+            }, 2000);
+        } else {
+            showNotification(data.message || 'An error occurred while creating the account.', 'error');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showNotification('An unexpected error occurred. Please try again.', 'error');
+    }
+});
+
+// Remove duplicate form event listener
+window.onload = fetchLevels;
+</script>
+</body>
+</html>

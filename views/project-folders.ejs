@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>FamiPlus - Folder Management</title>
+    <script src="/js/notification.js"></script>
+</head>
+<body>
+
+     <!-- Header -->
+     <%- include('header') %>
+
+     <!-- Sidebar -->
+     <%- include('sidebar') %>
+ 
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="logo">
+            <img id="an" src="/images/famiplus.png">
+            <div class="text">
+                <h1>FAMIPLUS</h1>
+                <h4>Management Website</h4> 
+            </div>
+        </div>
+        
+        
+
+        <!-- Content Section -->
+        <div class="content" oncontextmenu="showContextMenu(event)">
+            <h1>Project Management</h1>
+            <h3 id="subTextContainer" style=" margin-top: 5px;">
+                Project's folders and files
+            </h3>
+            
+            <!-- Notification Message -->
+            <div id="notification" class="notification" style="display: none;"></div>
+
+            <!-- Back Button -->
+            <div class="back-button" style="margin-top: 10px;">
+                <a href="javascript:history.back()" class="back-link">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back</span>
+                </a>
+            </div>
+            <div class="project-info">
+                <div class="breadcrumb-path">
+                    <%= typeof category !== 'undefined' ? category : '' %>/<%= typeof name !== 'undefined' ? name : '' %>/<%= currentPath %>
+                </div>
+            </div>
+            <button id="download-btn" class="btn edit-btn" onClick="downloadSelected()">Download</button>
+            <!-- Notification Message -->
+            <div id="notificationMessage" class="notification" style="display: none;"></div>
+
+            <!-- Add Create Folder Form -->
+            <div class="action-buttons">
+                <% if (locals.permissions && locals.permissions.includes('Add All')) { %>
+                    <button class="btn edit-btn" onclick="showCreateFolderForm()">Create Folder</button>
+                    <button class="btn edit-btn" onclick="document.getElementById('fileInput').click()">Add</button>
+                    
+                    <input type="file" id="fileInput" style="display: none" multiple onchange="uploadFile()">
+                <% } else if (locals.permissions && locals.permissions.includes('Add') && locals.userProject === projectName) { %>
+                    <button class="btn edit-btn" onclick="showCreateFolderForm()">Create Folder</button>
+                    <button class="btn edit-btn" onclick="document.getElementById('fileInput').click()">Add</button>
+                    
+                    <input type="file" id="fileInput" style="display: none" multiple onchange="uploadFile()">
+                <% } %>
+                <button id="renameBtn" class="btn edit-btn" onclick="toggleRename()">Rename</button>
+                <% if (locals.permissions && locals.permissions.includes('Delete All')) { %>
+                    <button class="btn edit-btn" onclick="deleteSelected()">Delete</button>
+                <% } else if (locals.permissions && locals.permissions.includes('Delete') && locals.userProject === projectName) { %>
+                    <button class="btn edit-btn" onclick="deleteSelected()">Delete</button>
+                <% } %>
+            </div>
+
+            <!-- Add Files and Folders Display -->
+            <div class="files-container">
+                <% if (folders && folders.length > 0) { %>
+                    <% folders.forEach(folder => { %>
+                        <div class="file-item">
+                            <div class="file-content">
+                                <i class="fas fa-folder"></i>
+                                <span class="item-name folder-name" onclick="handleFolderClick(event, '<%= folder.folderName %>')"><%= folder.folderName %></span>
+                                <input type="text" class="rename-input" style="display: none;" value="<%= folder.folderName %>">
+                            </div>
+                            <input type="checkbox" class="file-checkbox" data-type="folder" data-path="<%= currentPath %>" data-name="<%= folder.folderName %>">
+                        </div>
+                    <% }); %>
+                <% } %>
+                
+                <% if (files && files.length > 0) { %>
+                    <% files.forEach(file => { %>
+                        <div class="file-item">
+                            <div class="file-content">
+                                <i class="<%= getFileIcon(file.filename) %>"></i>
+                                <span class="item-name"><%= decodeURIComponent(file.filename) %></span>
+                                <input type="text" class="rename-input" style="display: none;" value="<%= decodeURIComponent(file.filename) %>">
+                            </div>
+                            <input type="checkbox" class="file-checkbox" data-type="file" data-name="<%= encodeURIComponent(file.filename) %>" data-path="<%= file.metadata.path %>">
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+
+
+            <!-- Remove the uploadFileForm modal -->
+
+            <!-- Context Menu -->
+            <div id="contextMenu" class="context-menu" style="display: none;">
+                <ul>
+                    <li onclick="renameItem()"><i class="fas fa-edit"></i> Rename</li>
+                </ul>
+            </div>
+        
+            <!-- Create Folder Modal -->
+            <div id="createFolderPopup" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <h2>Create New Project Folder</h2>
+                    <input type="text" id="projectNameInput" placeholder="Enter folder name">
+                    <div class="modal-buttons">
+                        <button onclick="saveFolderToDatabase()" >Create</button>
+                        <button onclick="hideModal('createFolderPopup')">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete Confirmation Modal -->
+            <div id="deleteConfirmModal" class="modal">
+                <div class="modal-content">
+
+                    <h4>Are you sure you want to delete these items?</h4>
+                    <div class="modal-buttons">
+                        <button class="edit-btn" onclick="confirmDelete()" class="edit-btn">Yes</button>
+                        <button class="edit-btn" onclick="hideModal('deleteConfirmModal')" class="edit-btn">No</button>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                .context-menu {
+                    position: fixed;
+                    background: white;
+                    border: 1px solid #ccc;
+                    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                }
+                .context-menu ul {
+                    list-style: none;
+                    margin: 0;
+                    padding: 0;
+                }
+                .context-menu li {
+                    padding: 8px 12px;
+                    cursor: pointer;
+                }
+                .context-menu li:hover {
+                    background: #f0f0f0;
+                }
+                .rename-input {
+                    width: calc(100% - 30px);
+                    padding: 2px 5px;
+                    margin-left: 5px;
+                    border: 1px solid #ccc;
+                    border-radius: 3px;
+                    background: white;
+                    display: none;
+                    pointer-events: auto !important;
+                }
+                .file-content {
+                    display: flex;
+                    align-items: center;
+                    width: 100%;
+                }
+                .file-content.renaming {
+                    pointer-events: none;
+                }
+                .file-content.renaming .rename-input {
+                    pointer-events: auto;
+                }
+                .item-name {
+                    display: inline-block;
+                }
+                .file-content {
+                    display: flex;
+                    align-items: center;
+                    width: 100%;
+                }
+                .file-content.renaming {
+                    pointer-events: none;
+                }
+                .file-content.renaming .rename-input {
+                    pointer-events: auto;
+                    cursor: text;
+                }
+                .file-content.renaming + .file-checkbox {
+                    pointer-events: none;
+                }
+                .item-name {
+                    cursor: default;
+                    flex-grow: 1;
+                    padding: 2px 5px;
+                }
+                .folder-name {
+                    cursor: pointer;
+                }
+                .rename-input {
+                    flex-grow: 1;
+                    margin-left: 5px;
+                    padding: 2px 5px;
+                    border: 1px solid #ccc;
+                    border-radius: 3px;
+                    background: white;
+                }
+                .file-checkbox {
+                    width: 20px;
+                    height: 20px;
+                    cursor: pointer;
+                    margin-left: 10px;
+                    accent-color: #4CAF50;
+                }
+                .modal-content {
+                    background-color: black;
+                    margin: 15% auto;
+                    padding: 20px;
+                    border-radius: 5px;
+                    width: 80%;
+                    max-width: 500px;
+                    color: white;
+                }
+
+                .modal-buttons {
+                    display: flex;
+                    justify-content: center;
+                    gap: 10px;
+                    margin-top: 20px;
+                }
+
+                .modal-buttons button {
+                    padding: 8px 20px;
+                    border: none;
+                    border-radius: 4px;
+                    cursor: pointer;
+                }
+
+                .modal-buttons button:first-child {
+                    background-color: #2C2C2C;
+                    color: white;
+                }
+
+                .modal-buttons button:last-child {
+                    background-color: #E6E6E6;
+                    color: black;
+                }
+
+                /* Create folder modal styles */
+                #createFolderPopup .modal-content {
+                    background-color: #fff;
+                    margin: 15% auto;
+                    padding: 20px;
+                    border: 1px solid #888;
+                    border-radius: 5px;
+                    width: 80%;
+                    max-width: 500px;
+                    color: #333;
+                }
+
+                #createFolderPopup .modal-buttons {
+                    display: flex;
+                    justify-content: center;
+                    gap: 10px;
+                    margin-top: 20px;
+                }
+
+                #createFolderPopup .modal-buttons button {
+                    padding: 8px 20px;
+                    border: none;
+                    border-radius: 4px;
+                    cursor: pointer;
+                    background-color: #4CAF50;
+                    color: white;
+                }
+
+                #createFolderPopup .modal-buttons button:last-child {
+                    background-color: #f44336;
+                }
+
+                #createFolderForm .modal-buttons,
+                #createFolderPopup .modal-buttons {
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 0;
+                    margin: 20px 40px;
+                }
+
+                #createFolderForm .modal-buttons button,
+                #createFolderPopup .modal-buttons button {
+                    min-width: 100px;
+                }
+            </style>
+
+            <script>
+                let isRenaming = false;
+                
+                function getFileIcon(filename) {
+                    const extension = filename.split('.').pop().toLowerCase();
+                    switch (extension) {
+                        case 'pdf':
+                            return 'fas fa-file-pdf';
+                        case 'doc':
+                        case 'docx':
+                            return 'fas fa-file-word';
+                        case 'xls':
+                        case 'xlsx':
+                            return 'fas fa-file-excel';
+                        case 'jpg':
+                        case 'jpeg':
+                        case 'png':
+                        case 'gif':
+                        case 'jfif':
+                            return 'fas fa-file-image';
+                        default:
+                            return 'fas fa-file';
+                    }
+                }
+
+             
+                
+                function navigateToFolder(folderName) {
+                    const currentPath = '<%= currentPath || "" %>';
+                    const projectName = '<%= projectName %>';
+                    const newPath = currentPath ? `${currentPath}${folderName}/` : `${projectName}/${folderName}/`;
+                    window.location.href = `/project-folders?project=${projectName}&path=${newPath}`;
+                }
+
+                function navigateToParentFolder() {
+                    const currentPath = '<%= currentPath || "" %>';
+                    const projectName = '<%= projectName %>';
+                    const basePath = projectName + '/';
+                    
+                    if (currentPath === basePath || !currentPath) {
+                        // If at root level, go back to project management
+                        const mainCategory = sessionStorage.getItem('mainCategory');
+                        const subcategoryType = sessionStorage.getItem('subcategoryType');
+                        const projectName = sessionStorage.getItem('projectName');
+                        window.location.href = `/project-management?category=${encodeURIComponent(mainCategory)}&type=${encodeURIComponent(subcategoryType)}&name=${encodeURIComponent(projectName)}`;
+                        return;
+                    }
+                
+                    // Remove the last folder from the path
+                    const pathParts = currentPath.split('/');
+                    pathParts.pop(); // Remove empty string from trailing slash
+                    pathParts.pop(); // Remove last folder
+                    const newPath = pathParts.join('/') + '/';
+                    
+                    window.location.href = `/project-folders?project=${projectName}&path=${newPath}`;
+                }
+
+
+                function downloadSelected() {
+                    const selectedCheckboxes = document.querySelectorAll('.file-checkbox:checked');
+                    if (selectedCheckboxes.length === 0) {
+                        showNotification('Please select items to download', 'error');
+                        return;
+                    }
+                
+                    const selectedItems = Array.from(selectedCheckboxes)
+                        .map(checkbox => {
+                            const container = checkbox.closest('.file-item');
+                            const nameElement = container.querySelector('span');
+                            const isFolder = container.querySelector('.fa-folder') !== null;
+                            return {
+                                name: nameElement.textContent,
+                                type: isFolder ? 'folder' : 'file',
+                                path: checkbox.dataset.path
+                            };
+                        });
+
+                    // Handle single file download differently
+                    if (selectedItems.length === 1 && selectedItems[0].type === 'file') {
+                        fetch('/download-single-file', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                fileName: selectedItems[0].name,
+                                filePath: selectedItems[0].path,
+                                projectName: '<%= projectName %>'
+                            })
+                        })
+                        .then(response => {
+                            if (!response.ok) throw new Error('Download failed');
+                            return response.blob();
+                        })
+                        .then(blob => {
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.style.display = 'none';
+                            a.href = url;
+                            a.download = selectedItems[0].name;
+                            document.body.appendChild(a);
+                            a.click();
+                            window.URL.revokeObjectURL(url);
+                            showNotification('Download completed successfully', 'success');
+                        })
+                        .catch(error => {
+                            console.error('Error downloading:', error);
+                            showNotification('Error downloading file', 'error');
+                        });
+                        return;
+                    }
+                
+                    // Multiple files or folder download
+                   
+                    fetch('/download-files', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ 
+                            selectedItems,
+                            projectName: '<%= projectName %>'
+                        })
+                    })
+                    .then(response => {
+                        if (!response.ok) throw new Error('Download failed');
+                        return response.blob();
+                    })
+                    .then(blob => {
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.style.display = 'none';
+                        a.href = url;
+                        a.download = 'downloaded_items.zip';
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        showNotification('Download completed successfully', 'success');
+                    })
+                    .catch(error => {
+                        console.error('Error downloading:', error);
+                        showNotification('Items are failed to be downloaded', 'error');
+                    });
+                }
+
+                function deleteSelected() {
+                    const selectedCheckboxes = document.querySelectorAll('.file-checkbox:checked');
+                    if (selectedCheckboxes.length === 0) {
+                        showNotification('Please select items to delete', 'error');
+                        return;
+                    }
+                    document.getElementById('deleteConfirmModal').style.display = 'block';
+                }
+
+                function confirmDelete() {
+                    const selectedCheckboxes = document.querySelectorAll('.file-checkbox:checked');
+                    const selectedItems = Array.from(selectedCheckboxes)
+                        .map(checkbox => {
+                            const container = checkbox.closest('.file-item');
+                            const nameElement = container.querySelector('span');
+                            const isFolder = container.querySelector('.fa-folder') !== null;
+                            return {
+                                name: nameElement.textContent,
+                                type: isFolder ? 'folder' : 'file',
+                                path: checkbox.dataset.path || ''
+                            };
+                        });
+
+                    fetch('/delete-items', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            selectedItems,
+                            projectName: '<%= projectName %>'
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.message) {
+                            showNotification(data.message, 'success');
+                            hideModal('deleteConfirmModal');
+                            setTimeout(() => location.reload(), 1000);
+                        } else {
+                            throw new Error('Delete failed');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('Error deleting items', 'error');
+                        hideModal('deleteConfirmModal');
+                    });
+                }
+
+                function showCreateFolderForm() {
+                    document.getElementById('createFolderPopup').style.display = 'block';
+                }
+
+                function hideModal(modalId) {
+                    document.getElementById(modalId).style.display = 'none';
+                }
+
+                function saveFolderToDatabase() {
+                    const folderName = document.getElementById('projectNameInput').value;
+                    const projectName = '<%= projectName %>';
+                    const currentPath = '<%= currentPath %>';
+                    
+                    if (!folderName) {
+                        showNotification("Please enter a folder name.", "error");
+                        return;
+                    }
+                
+                    fetch('/save-folder', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ 
+                            folderName,
+                            projectName,
+                            path: currentPath || `${projectName}/`,
+                            createdAt: new Date()
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.message === 'Folder already exists in this location.') {
+                            showNotification('Folder already exists', 'error');
+                        } else {
+                            showNotification('Folder created successfully!', 'success');
+                            hideModal('createFolderPopup');
+                            setTimeout(() => location.reload(), 1000);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error creating folder:', error);
+                        showNotification('Error creating folder', 'error');
+                    });
+                }
+                
+                function openFolder(folderName) {
+                    const currentPath = '<%= currentPath || "" %>';
+                    const newPath = currentPath ? `${currentPath}/${folderName}` : folderName;
+                    window.location.href = `/project-folders?project=<%= projectName %>&path=${newPath}`;
+                }
+                
+                // Add click handler to folder items
+                document.addEventListener('DOMContentLoaded', function() {
+                    const folderItems = document.querySelectorAll('.file-item');
+                    folderItems.forEach(item => {
+                        const checkbox = item.querySelector('.file-checkbox');
+                        
+                        if (checkbox) {
+                            checkbox.addEventListener('click', (e) => {
+                                e.stopPropagation(); // Prevent event from bubbling up
+                            });
+                        }
+                    });
+                });
+                
+                
+
+                function uploadFile() {
+                    const fileInput = document.getElementById('fileInput');
+                    const files = fileInput.files;
+                    const projectName = '<%= projectName %>';
+                    const currentPath = '<%= currentPath || "" %>';
+
+                    if (!files || files.length === 0) {
+                        showNotification('Please select items to upload', 'error');
+                        return;
+                    }
+
+                    showNotification('Uploading files...', 'info');
+
+                    const formData = new FormData();
+                    for (let i = 0; i < files.length; i++) {
+                        formData.append('files', files[i]);
+                    }
+                    formData.append('projectName', projectName);
+                    formData.append('currentPath', currentPath);
+
+                    fetch('/upload-files', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Upload failed');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        showNotification(data.message || 'Files uploaded successfully', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('File is failed to be uploaded', 'error');
+                    });
+                }
+
+                let selectedItemType = '';
+                let selectedItemName = '';
+
+                function showContextMenu(event, type, name) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    
+                    selectedItemType = type;
+                    selectedItemName = decodeURIComponent(name);
+                    
+                    const contextMenu = document.getElementById('contextMenu');
+                    contextMenu.style.display = 'block';
+                    contextMenu.style.left = event.pageX + 'px';
+                    contextMenu.style.top = event.pageY + 'px';
+                    
+                    return false;
+                }
+
+                // Prevent context menu from being hidden when clicking inside it
+                document.getElementById('contextMenu').addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+
+                // Hide context menu when clicking outside
+                document.addEventListener('click', function(e) {
+                    const contextMenu = document.getElementById('contextMenu');
+                    if (!contextMenu.contains(e.target)) {
+                        contextMenu.style.display = 'none';
+                    }
+                });
+
+                // Prevent default context menu on the entire content area
+                document.querySelector('.content').addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                });
+
+                function renameItem() {
+                    const items = document.querySelectorAll('.file-item');
+                    items.forEach(item => {
+                        const nameSpan = item.querySelector('.item-name');
+                        const nameInput = item.querySelector('.rename-input');
+                        
+                        if (nameSpan.textContent === selectedItemName) {
+                            nameSpan.style.display = 'none';
+                            nameInput.style.display = 'inline-block';
+                            nameInput.focus();
+                            
+                            nameInput.addEventListener('blur', function() {
+                                submitRename(item, nameInput.value);
+                            });
+
+                            nameInput.addEventListener('keypress', function(e) {
+                                if (e.key === 'Enter') {
+                                    submitRename(item, nameInput.value);
+                                }
+                            });
+                        }
+                    });
+                }
+
+                function submitRename(item, newName) {
+                    const oldName = selectedItemName;
+                    const type = selectedItemType;
+                    const projectName = '<%= projectName %>';
+                    const currentPath = '<%= currentPath %>';
+
+                    fetch('/rename-item', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            oldName,
+                            newName,
+                            type,
+                            projectName,
+                            currentPath
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            location.reload();
+                        } else {
+                            showNotification(data.message || 'Error renaming item', 'error');
+                            const nameSpan = item.querySelector('.item-name');
+                            const nameInput = item.querySelector('.rename-input');
+                            nameInput.style.display = 'none';
+                            nameSpan.style.display = 'inline-block';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('Error renaming item', 'error');
+                    });
+                }
+
+                function toggleRename() {
+                    const renameBtn = document.getElementById('renameBtn');
+                    const checkedItems = document.querySelectorAll('.file-checkbox:checked');
+                    
+                    if (checkedItems.length === 0) {
+                        showNotification('Please select items to rename', 'error');
+                        return;
+                    }
+
+                    isRenaming = !isRenaming;
+console.log(isRenaming);
+                    if (isRenaming) {
+                        renameBtn.textContent = 'Save';
+                        renameBtn.onclick = saveAllRenames;
+                        
+                        checkedItems.forEach(checkbox => {
+                            const item = checkbox.closest('.file-item');
+                            const nameSpan = item.querySelector('.item-name');
+                            const nameInput = item.querySelector('.rename-input');
+                            const fileContent = item.querySelector('.file-content');
+                            
+                            if (nameSpan && nameInput) {
+                                nameSpan.style.display = 'none';
+                                nameInput.style.display = 'inline-block';
+                                nameInput.readOnly = false;
+                                fileContent.classList.add('renaming');
+                                
+                                // Focus and select text when starting rename
+                                nameInput.focus();
+                                nameInput.select();
+                            }
+                        });
+                    } else {
+                        cancelRename();
+                    }
+                }
+
+                function cancelRename() {
+                    const renameBtn = document.getElementById('renameBtn');
+                    const checkedItems = document.querySelectorAll('.file-checkbox:checked');
+                    
+                    renameBtn.textContent = 'Rename';
+                    renameBtn.onclick = toggleRename;
+                    isRenaming = false;
+
+                    checkedItems.forEach(checkbox => {
+                        const item = checkbox.closest('.file-item');
+                        const nameSpan = item.querySelector('.item-name');
+                        const nameInput = item.querySelector('.rename-input');
+                        const fileContent = item.querySelector('.file-content');
+                        
+                        if (nameSpan && nameInput) {
+                            nameInput.style.display = 'none';
+                            nameSpan.style.display = 'inline-block';
+                            fileContent.classList.remove('renaming');
+                        }
+
+                        // Re-enable navigation
+                        if (fileContent) {
+                            fileContent.style.pointerEvents = 'auto';
+                        }
+                    });
+                }
+
+                function saveAllRenames() {
+                    const checkedItems = document.querySelectorAll('.file-checkbox:checked');
+                    const changes = [];
+                    const projectName = '<%= projectName %>';
+                    const currentPath = '<%= currentPath %>';
+
+                    let hasEmpty = false;
+                    checkedItems.forEach(checkbox => {
+                        const item = checkbox.closest('.file-item');
+                        const nameSpan = item.querySelector('.item-name');
+                        const nameInput = item.querySelector('.rename-input');
+                        const isFolder = item.querySelector('.fa-folder') !== null;
+
+                        if (nameInput && nameInput.value.trim() === "") {
+                            hasEmpty = true;
+                        }
+                        if (nameSpan && nameInput && nameSpan.textContent !== nameInput.value) {
+                            changes.push({
+                                oldName: nameSpan.textContent,
+                                newName: nameInput.value,
+                                type: isFolder ? 'folder' : 'file'
+                            });
+                        }
+                    });
+
+                    if (hasEmpty) {
+                        showNotification('Please enter a name', 'error');
+                        return;
+                    }
+
+                    if (changes.length === 0) {
+                        cancelRename();
+                        return;
+                    }
+
+                    Promise.all(changes.map(change => 
+                        fetch('/rename-item', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                oldName: change.oldName,
+                                newName: change.newName,
+                                type: change.type,
+                                projectName,
+                                currentPath
+                            })
+                        }).then(response => response.json())
+                    ))
+                    .then(results => {
+                        const success = results.every(result => result.success);
+                        if (success) {
+                            showNotification('Items renamed successfully', 'success');
+                            setTimeout(() => location.reload(), 1000);
+                        } else {
+                            showNotification('Some items failed to rename', 'error');
+                            cancelRename();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('Error renaming items', 'error');
+                        cancelRename();
+                    });
+                }
+                
+                function handleFolderClick(event, folderName) {
+                    if (!isRenaming) {
+                        navigateToFolder(folderName);
+                    }
+                    event.stopPropagation();
+                }
+                
+            </script>
+
+            
+        </div>
+       
+    </div>
+</body>
+</html>

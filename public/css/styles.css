@@ -1,0 +1,1151 @@
+logobody {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    background-color: #f4f4f4;
+}
+.header {
+    background-color: #001f11;
+    color: white;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9900;
+}
+
+.header .m a i {
+    font-size: 30px; /* Kích thước của menu icon */
+    color: #ffffff; /* Màu của menu icon giống các icon khác */
+    transition: transform 0.3s ease;
+}
+
+/* Hover effect */
+.header .m a:hover i {
+    transform: scale(1.1); /* Phóng to nhẹ khi hover */
+}
+.header .m img {
+    width: 50px; /* Điều chỉnh kích thước logo */
+    height: auto; /* Đảm bảo tỷ lệ khung hình được giữ nguyên */
+}
+.search-bar {
+    width: 30%;
+    padding: 10px;
+    border-radius: 5px;
+    border: none;
+    transform: translateX(-35%);
+}
+.icons {
+    display: flex;
+    justify-content: flex-end;  /* Điều chỉnh các icon nằm về bên phải */
+    width: auto;
+    gap: 25px;  /* Giảm khoảng cách giữa các icon */
+    align-items: center;
+}
+
+.icons a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 12px;  /* Thêm padding để tạo khoảng cách giữa các biểu tượng */
+    transition: transform 0.3s ease;
+}
+
+.icons i {
+    font-size: 22px;  /* Kích thước icon */
+    color: #ffffff;   /* Màu sắc icon */
+}
+
+.icons a:hover i {
+    transform: scale(1.1);  /* Hiệu ứng phóng to khi hover */
+}
+
+.m {
+padding-right:10px;
+}
+
+
+.content {
+    padding: 0px 50px 50px 300px; /* Add padding for header and sidebar */
+    flex-grow: 1;
+    font-family: Sans-serif; /* Updated font family */
+}
+.content h3 {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+.projects {
+    display: flex;
+    flex-direction: column;
+    gap: 20px; /* Thêm khoảng cách giữa các mục */
+    margin-top: 30px;
+}
+
+.project-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    border-bottom: 1px solid #ddd; /* Thêm đường viền dưới mỗi mục */
+    text-decoration: none; /* Remove underline for links */
+    color: inherit; /* Inherit text color */
+    transition: all 0.3s ease;
+}
+
+.project-item:hover {
+    background-color: #e8f5e9;
+    transform: translateY(-5px);
+    transform: translateX(10px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1; /* Lower z-index to prevent overlapping buttons */
+}
+
+.project-item i {
+    margin-right: 15px;
+}
+
+.project-item span {
+    font-size: 16px;
+    color: #333;
+}
+
+/* Project Title Styling */
+.project-item i {
+    font-size: 18px;
+    color: #46cf91; /* Màu của biểu tượng thư mục */
+}
+
+.project-item span {
+    font-size: 18px;
+    color: #333;
+    font-weight: 500;
+}
+.sidebar {
+    z-index: 2;
+    width: 250px;
+    background-color: #ffffff;
+    color: rgb(8, 1, 46);
+    position: fixed;
+    top: 60px; /* Below the header */
+    bottom: 0;
+    padding: 20px;
+    box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+}
+.sidebar h3 {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.sidebar a {
+    color: rgb(11, 1, 41);
+    text-decoration: none;
+    display: block;
+    padding: 10px ;
+}
+.sidebar a {
+    color: rgb(11, 1, 41);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    margin: 10px 0;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+}
+.sidebar a:hover {
+    background-color: #a1c8f0;
+    border-radius: 5px;
+}
+
+.sidebar a i {
+    margin-right: 15px;
+    font-size: 24px;
+}
+
+.text {
+    color: #e5ecf3;
+    z-index: 4;
+    position: absolute;
+    left: 50%;
+    transform: translate(-00%, -120%);
+}
+
+.text h1 {
+    color: #ffffff;  /* Thêm màu trắng cho FAMIPLUS */
+    font-weight: bold;
+}
+
+.main {
+    position: realtive;
+    margin-top: 50px; /* Đảm bảo không bị che khuất bởi header */
+    padding-left: 270px; /* Đảm bảo không bị che khuất bởi sidebar */
+    padding: 20px;
+    flex-grow: 1;
+}
+#an {
+    width: 102%;
+    height: 160px;
+    z-index: 1;
+}
+.container {
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 30px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    max-width: 800px; /* Increased width to fit within the sidebar */
+    margin: auto;
+}
+h2 {
+    text-align: center;
+}
+.form-group {
+    margin: 10px 0;
+    
+}
+.error-message {
+    color: red;
+    font-weight: bold;
+    font-size: 12px; /* Adjusted font size */
+    margin: 5px 0;
+}
+.form-group input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin: 5px 0;
+    font-size: 16px;
+}
+input[type="text"], input[type="email"], textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.role-level {
+    margin: 10px 0;
+}
+.role-level label {
+    display: block;
+    margin: 5px 0;
+}
+.create-btn {
+    background-color: #4CAF50; /* Màu đen nhạt */
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    width: auto; /* Đặt chiều rộng tự động */
+    display: block; /* Để căn trái */
+    margin-top: 3%;
+    float: right;
+    font-size: 16px;
+    font-weight: 500;
+    z-index: 999; /* Ensure buttons are on top */
+}
+.create-btn:hover {
+    background-color: #020c14; 
+}
+.permissions {
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 10px;
+    min-height: 100px;
+}
+label{
+    font-size: 16px;
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+/* Increase font size for form inputs */
+input[type="text"], 
+input[type="email"], 
+input[type="password"],
+input[type="date"],
+textarea {
+    font-size: 16px;
+    padding: 12px;
+}
+
+/* Increase font size for checkboxes labels in role-level */
+.role-level label {
+    font-size: 16px;
+    margin: 8px 0;
+}
+
+/* Increase font size for form headings */
+.container h4 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+th {
+    background-color: #f2f2f2;
+}
+.hidden {
+    display: none;
+}
+.editable-row td {
+    padding: 5px;
+}
+.editable-row input, .editable-row select {
+    width: 100%;
+    box-sizing: border-box;
+}
+.error-message {
+    margin: 5px 0;
+    font-size: 12px; /* Adjusted font size */
+}
+.edit-btn, .save-btn {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 5px;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    z-index: 99; /* Ensure buttons are on top */
+}
+.edit-btn:hover {
+    background-color: #45a049;
+}
+.edit-btn {
+    padding: 12px 24px;
+    font-size: 16px;
+    margin: 10px;
+    min-width: 120px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.hidden {
+    display: none;
+}
+.editable-row td {
+    padding: 5px;
+}
+.editable-row input, .editable-row select {
+    width: 100%;
+    box-sizing: border-box;
+}
+.error-message {
+    margin: 5px 0;
+    font-size: 14px; /* Adjusted font size */
+}
+
+th {
+    background-color: #f2f2f2;
+}
+.hidden {
+    display: none;
+}
+.save-btn{
+    display: none;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 5px;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    z-index: 9999; /* Ensure buttons are on top */
+}
+
+/* Context Menu */
+.context-menu {
+    position: absolute;
+    display: none;
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    border-radius: 5px;
+    padding: 5px 0;
+    min-width: 150px;
+}
+
+.context-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.context-menu .menu-item {
+    padding: 8px 15px;
+    cursor: pointer;
+    position: relative;
+}
+
+.context-menu .menu-item:hover {
+    background-color: #f0f0f0;
+}
+
+.context-menu .sub-menu {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 100%;
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    padding: 5px 0;
+    min-width: 150px;
+}
+
+.context-menu .menu-item:hover .sub-menu {
+    display: block;
+}
+
+select {
+    width: 100%; /* Match the width of input fields */
+    padding: 10px; /* Add padding for consistency */
+    margin-top: 5px; /* Align with input fields */
+    border: 1px solid #ccc; /* Match input field border */
+    border-radius: 4px; /* Match input field border radius */
+    font-size: 16px; /* Match input field font size */
+    box-sizing: border-box; /* Ensure consistent sizing */
+}
+
+#cancelEditContainer {
+    margin-top: 20px;
+    text-align: center;
+}
+
+#cancelEditContainer {
+    background-color: #f44336; /* Red background for Cancel button */
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    z-index: 999; /* Ensure buttons are on top */
+}
+
+#cancelEditContainer .edit-btn:hover {
+    background-color: #d32f2f; /* Darker red on hover */
+}
+
+input[type="text"], 
+input[type="email"], 
+input[type="password"], 
+input[type="date"], 
+textarea, 
+select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 5px;
+    border: 1px solid #ccc; /* Ensure consistent border color */
+    border-radius: 4px;
+    font-size: 16px;
+    box-sizing: border-box;
+    background-color: #ffffff; /* Ensure consistent background color */
+    color: #333; /* Ensure consistent text color */
+}
+
+input[type="text"]:focus, 
+input[type="email"]:focus, 
+input[type="password"]:focus, 
+input[type="date"]:focus, 
+textarea:focus, 
+select:focus {
+    border-color: #4CAF50; /* Highlight border on focus */
+    outline: none;
+    box-shadow: 0 0 5px rgba(76, 175, 80, 0.5); /* Add subtle shadow on focus */
+}
+.action-buttons {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    gap: 10px;
+}
+
+.undone-btn {
+    background-color: #4CAF50;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.undone-btn:hover {
+    background-color: #45a049;
+}
+
+.btn {
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    z-index: 999; /* Ensure buttons are on top */
+}
+.btn-add {
+    background-color: #3e3e42;
+    color: white;
+}
+.btn-delete {
+    background-color: #3e3e42;
+    color: white;
+}
+.btn-cancel {
+    background-color: #3e3e42;
+    color: white;
+}
+.project-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.project-item:hover {
+    background-color: #f0f0f0;
+}
+.project-link {
+    text-decoration: none; /* Remove underline */
+    color: inherit; /* Inherit text color */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%; /* Make the link cover the entire item */
+    padding: 20px;
+}
+
+.project-link i {
+    font-size: 24px;
+    color: #46cf91;
+}
+
+.project-link span {
+    font-size: 18px;
+    font-weight: 500;
+    color: #333;
+}
+
+.login-container {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 400px;
+    margin: 50px auto;
+    text-align: left;
+}
+
+.login-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: #333;
+}
+
+.login-container .form-group {
+    margin-bottom: 15px;
+}
+
+.login-container label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.login-container input {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.login-container input:focus {
+    border-color: #4CAF50;
+    outline: none;
+    box-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
+}
+
+.login-btn {
+    width: 100%;
+    padding: 10px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+    z-index: 999; /* Ensure buttons are on top */
+}
+
+.login-btn:hover {
+    background-color: #555;
+}
+
+.error-message {
+    color: red;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.username-display {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-left: 15px;
+    text-transform: capitalize;
+}
+
+.username-container {
+    position: relative;
+    display: inline-block;
+}
+
+.logout-btn {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: #4CAF50; /* Blue background */
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    z-index: 1001; /* Ensure it is above other elements */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* Add shadow for better visibility */
+    width: 100%; /* Match the width of the username display */
+    text-align: center; /* Center the text */
+}
+
+.logout-btn:hover {
+    background-color: #036e03; /* Darker blue on hover */
+}
+
+.username-container:hover .logout-btn {
+    display: block;
+}
+
+/* Updated styles for username display */
+.username-container {
+    position: relative;
+    display: inline-block;
+    margin-right: 20px; /* Add spacing from the edge */
+    z-index: 1000; /* Ensure it is above other elements */
+}
+
+.username-display {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ffffff;
+    text-transform: capitalize;
+    background-color: #001f11; /* Match header background */
+    padding: 5px 10px; /* Add padding for better visibility */
+    border-radius: 4px; /* Rounded corners */
+}
+
+
+
+.logout-btn:hover {
+    background-color: #059440; /* Darker blue on hover */
+}
+
+.username-container:hover .logout-btn {
+    display: block;
+}
+
+.search-bar1 {
+    margin-bottom: 20px;
+    
+}
+.search-bar1 input {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding: 20px;
+}
+
+.gallery .item {
+    text-decoration: none;
+    color: inherit;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.gallery .item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.gallery .item img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.gallery .item-title {
+    padding: 15px;
+    font-size: 16px;
+    color: #333;
+    transition: color 0.3s ease;
+}
+
+.gallery .item:hover .item-title {
+    color: #007bff;
+}
+.item {
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.item img {
+    width: 40%;
+    height: auto;
+}
+.item-title {
+    padding: 15px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 15% auto;
+    padding: 20px;
+    border-radius: 5px;
+    width: 400px;
+    text-align: center;
+    position: relative;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 0;
+    margin: 20px 40px;
+}
+
+.modal-buttons button {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    min-width: 100px;
+}
+
+.modal-buttons button:first-child {
+    background-color: #2C2C2C;
+    color: white;
+}
+
+.modal-buttons button:last-child {
+    background-color: #E6E6E6;
+    color: black;
+}
+
+#confirmYes, #confirmNo {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#confirmYes {
+    background-color: #dc3545;
+    color: white;
+}
+
+#confirmNo {
+    background-color: #6c757d;
+    color: white;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 15% auto;
+    padding: 30px;
+    border: none;
+    width: 90%;
+    max-width: 400px;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-content h2 {
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 24px;
+    text-align: center;
+}
+
+.modal-content p {
+    margin-bottom: 25px;
+    color: #666;
+    font-size: 16px;
+    text-align: center;
+}
+
+.modal-content input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 20px;
+}
+
+.modal-content button {
+    padding: 10px 20px;
+    margin-right: 10px;
+    z-index: 999; /* Ensure buttons are on top */
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 20px;
+    margin-top: 20px;
+}
+
+.modal-buttons .edit-btn {
+    padding: 12px 30px;
+    font-size: 16px;
+    min-width: 100px;
+}
+
+.account-checkbox {
+    width: 24px;
+    height: 24px;
+    margin: 8px;
+}
+
+.files-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background-color: #fff;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.file-content {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    gap: 10px;
+    padding: 10px;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.3s ease;
+}
+
+.file-content:hover {
+    background-color: #f5f5f5;
+    transform: translateX(10px);
+    z-index: 0;
+}
+
+.file-content:active {
+    background-color: #e0e0e0;
+    transform: translateX(5px);
+}
+
+.back-folder {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #eee;
+}
+
+.back-folder:hover {
+    background-color: #e9ecef;
+    z-index: 0;
+}
+
+.file-content i {
+    font-size: 24px;
+    margin-right: 15px;
+    min-width: 24px;
+}
+
+.item-checkbox {
+    margin-left: 15px;
+    cursor: pointer;
+    width: 18px;
+    height: 18px;
+}
+
+.file-item:hover {
+    transform: translateX(10px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    z-index: 0;
+}
+
+.file-item i {
+    font-size: 24px;
+    margin-right: 15px;
+    min-width: 24px;
+}
+
+.file-item .fa-folder {
+    color: #f8d775;
+}
+
+.file-item span {
+    font-size: 16px;
+    color: #333;
+}
+
+/* Notification Styles */
+.notification {
+    position: fixed;
+    bottom: 20px; /* Changed from top to bottom */
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 15px 25px;
+    border-radius: 4px;
+    z-index: 19999;
+    display: none;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    min-width: 300px;
+    text-align: center;
+}
+
+.notification.success {
+    background-color: #dff0d8;
+    color: #3c763d;
+    border: 1px solid #d6e9c6;
+}
+
+.notification.error {
+    background-color: #f2dede;
+    color: #a94442;
+    border: 1px solid #ebccd1;
+}
+
+.notification.warning {
+    background-color: #fcf8e3;
+    color: #8a6d3b;
+    border: 1px solid #faebcc;
+}
+
+
+.subcategory-section {
+    margin: 0px 0;
+    padding-left: 20px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.subcategory-section h3 {
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.subcategory-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.back-button {
+    margin-bottom: 20px;
+}
+
+.back-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #333;
+    text-decoration: none;
+    font-size: 16px;
+    padding: 10px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.back-link:hover {
+    background-color: #f0f0f0;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Animation for category transitions */
+#main-categories, #subcategories {
+    transition: opacity 0.3s ease;
+}
+
+#main-categories.fade-out,
+#subcategories.fade-out {
+    opacity: 0;
+}
+
+#main-categories.fade-in,
+#subcategories.fade-in {
+    opacity: 1;
+}
+
+.project-path {
+    font-size: 1.2em;
+    color: #333;
+    padding: 10px;
+    margin-bottom: 20px;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+    border-left: 4px solid #46cf91;
+}
+
+.breadcrumb-path {
+    font-size: 1.2em;
+    color: #333;
+    padding: 12px 15px;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+    border-left: 4px solid #46cf91;
+    margin-bottom: 25px;
+    font-weight: 500;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.breadcrumb-path {
+    font-size: 1.2em;
+    color: #333;
+    padding: 15px;
+    margin: 20px 0;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #46cf91;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.breadcrumb-path::before {
+    content: '📂';
+    margin-right: 10px;
+    color: #46cf91;
+}
+
+
+.project-item {
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.main-categories > .project-item:nth-child(n+5) {
+    /* Styling for dynamic categories (after the 4th item) */
+    margin-top: 20px;
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+}
+
+
+

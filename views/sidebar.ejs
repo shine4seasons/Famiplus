@@ -1,0 +1,17 @@
+<div class="sidebar">
+    <h3>Menu</h3>
+    <a href="/" ><i class="fa-solid fa-house"></i>&nbsp; Home</a>
+    <% if (isLoggedIn) { %>
+        <% if (isAdmin) { %>
+            <a href="/create-account"><i class="fa-solid fa-pen-to-square"></i>&nbsp; Creating New Account</a>
+            <a href="/account-management"><i class="fa-solid fa-book-open"></i>&nbsp; Account Management</a>
+            <a href="/permission-management"><i class="fa-solid fa-code-fork"></i>&nbsp; Level & Permission Management</a>
+            <a href="/deactivated-account-management"><i class="fa-solid fa-bullseye"></i>&nbsp; Deactivated Account Management</a>
+        <% } %>
+        <a href="/folder-management"><i class="fa-solid fa-star"></i>&nbsp; Folder Management</a>
+        <a href="/completed-projects"><i class="fa-solid fa-check"></i>&nbsp; Completed Projects</a>
+        <a href="/reports"><i class="fa-solid fa-chart-pie"></i>&nbsp; Reports</a>
+    <% } else { %>
+        <a href="/login"><i class="fa-solid fa-right-to-bracket"></i>&nbsp; Login</a>
+    <% } %>
+</div>

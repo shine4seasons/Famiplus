@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Account Management</title>
+    <script src="/js/notification.js"></script>
+    <style>
+        .account-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-left: 10px;
+            accent-color: #4CAF50;
+        }
+
+        .modal-content {
+            background-color: black;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 5px;
+            width: 80%;
+            max-width: 500px;
+            color: white;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .modal-buttons button:first-child {
+            background-color: #2C2C2C;
+            color: white;
+        }
+
+        .modal-buttons button:last-child {
+            background-color: #E6E6E6;
+            color: black;
+        }
+
+        #deleteConfirmModal .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 0;
+            margin: 20px 40px;
+        }
+
+        #deleteConfirmModal .modal-buttons button {
+            min-width: 100px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <%- include('header') %>
+
+    <!-- Sidebar -->
+    <%- include('sidebar') %>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="logo">
+            <img id="an" src="/images/famiplus.png">
+            <div class="text">
+                <h1>FAMIPLUS</h1>
+                <h4>Management Website</h4> 
+            </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="content">
+            <h1>Account Management</h1>
+            <table id="accountTable">
+                <thead>
+                    <tr>
+                        <th>Select</th>
+                        <th>Name</th>
+                        <th>UserID</th>
+                        <th>Email</th>
+                        <th>Password</th>
+                        <th>Position</th>
+                        <th>Project</th>
+                        <th>Level</th>
+                    </tr>
+                </thead>
+                <tbody id="accountTableBody">
+                    <!-- Data will be dynamically added here -->
+                </tbody>
+            </table> 
+            <button class="edit-btn" onclick="toggleEdit()">Edit</button>
+            <button class="edit-btn" onclick="deactivateSelected()">Delete</button>
+        </div>
+        
+        <div id="messageContainer" style="text-align: center; margin-top: 10px;">
+            <span id="errorMessage" class="error-message" style="display: none;"></span>
+            <span id="successMessage" class="success-message" style="display: none; color: green; font-size: 14px;"></span>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div id="deleteConfirmModal" class="modal">
+            <div class="modal-content">
+                <h4>Are you sure you want to delete these accounts?</h4>
+                <div class="modal-buttons">
+                    <button class="edit-btn" onclick="confirmDelete()">Yes</button>
+                    <button class="edit-btn" onclick="hideModal('deleteConfirmModal')">No</button>
+                </div>
+            </div>
+        </div>
+        <div id="notificationMessage" class="notification" style="display: none;"></div>
+        <script>
+            let isEditing = false;
+            let levels = []; // To store permission levels
+            let projects = []; // Will be populated from folder management
+            let accountsToDelete = [];
+            let projectsData = []; // Add this global variable
+
+            // Function to fetch permission levels from the server
+            async function fetchLevels() {
+                try {
+                    const response = await fetch('/permissions');
+                    const data = await response.json();
+                    levels = data.map(permission => permission.level); // Store levels, including "none"
+                    fetchAccounts(); // Fetch accounts after levels are loaded
+                } catch (error) {
+                    showErrorMessage('Error fetching levels.');
+                }
+            }
+    
+            // Function to fetch projects from the server
+            async function fetchProjects() {
+                try {
+                    const response = await fetch('/get-active-projects');
+                    projectsData = await response.json(); // Store in global variable
+                } catch (error) {
+                    showErrorMessage('Error fetching projects.');
+                }
+            }
+    
+            // Function to fetch accounts from the server
+            async function fetchAccounts() {
+                try {
+                    const response = await fetch('/accounts');
+                    const accounts = await response.json();
+                    const tableBody = document.getElementById('accountTableBody');
+                    tableBody.innerHTML = ''; // Clear previous content
+    
+                    accounts
+                        .filter(account => account.activate) // Only show accounts with activate = true
+                        .forEach((account, index) => {
+                            const row = document.createElement('tr');
+                            row.dataset.id = account._id; // Add ID to the row
+                            row.innerHTML = `
+                                <td><input type="checkbox" class="account-checkbox" data-id="${account._id}"></td>
+                                <td>${account.username}</td> <!-- Display username instead of number -->
+                                <td>Fami-${index + 1}</td>
+                                <td>${account.email}</td>
+                                <td>${account.password}</td>
+                                <td>${account.position}</td>
+                                <td>${account.project}</td>
+                                <td>${account.level}</td>
+                            `;
+                            tableBody.appendChild(row);
+                        });
+                } catch (error) {
+                    showErrorMessage('Error fetching accounts.');
+                }
+            }
+    
+            // Function to toggle edit mode and save changes
+            async function toggleEdit() {
+                const table = document.getElementById('accountTable');
+                const rows = table.getElementsByTagName('tr');
+                const editButton = document.querySelector('.edit-btn[onclick="toggleEdit()"]');
+        
+                if (isEditing) {
+                    // Save changes to the database
+                    const updates = [];
+                    for (let i = 1; i < rows.length; i++) {
+                        const cells = rows[i].getElementsByTagName('td');
+                        const accountId = rows[i].dataset.id; // Get account ID from row
+        
+                       
+                        const positionInput = cells[5].querySelector('input');
+                        const projectSelect = cells[6].querySelector('select');
+                        const levelSelect = cells[7].querySelector('select');
+        
+                        if ( positionInput && projectSelect && levelSelect) {
+                           
+                            const updatedPosition = positionInput.value.trim();
+                            const updatedProject = projectSelect.value;
+                            const updatedLevel = levelSelect.value;
+        
+                            updates.push({
+                                id: accountId,
+                               
+                                position: updatedPosition,
+                                project: updatedProject,
+                                level: updatedLevel,
+                            });
+        
+                            // Replace input/select fields with plain text
+                            
+                            cells[5].innerText = updatedPosition;
+                            cells[6].innerText = updatedProject;
+                            cells[7].innerText = updatedLevel;
+                        }
+                    }
+        
+                    // Send updates to the server
+                    try {
+                        await Promise.all(updates.map(update => {
+                            return fetch(`/update-account/${update.id}`, {
+                                method: 'PUT',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({
+                                    
+                                    position: update.position,
+                                    project: update.project,
+                                    level: update.level,
+                                }),
+                            });
+                        }));
+                        showSuccessMessage('Accounts updated successfully.');
+                    } catch (error) {
+                        console.error('Error updating accounts:', error);
+                        showErrorMessage('Error updating accounts.');
+                    }
+                } else {
+                    // Fetch latest projects before entering edit mode
+                    await fetchProjects();
+        
+                    // Enter edit mode
+                    for (let i = 1; i < rows.length; i++) {
+                        const cells = rows[i].getElementsByTagName('td');
+        
+                       
+                        const positionCell = cells[5];
+                        const projectCell = cells[6];
+                        const levelCell = cells[7];
+
+                        const currentProject = projectCell.textContent.trim();
+        
+                        // Replace cells with input/select fields
+                      
+                        positionCell.innerHTML = `<input type="text" value="${positionCell.textContent.trim()}" style="width: 100%;">`;
+        
+                        // Create project select with fetched project names
+                        const projectSelect = document.createElement('select');
+                        projectSelect.style.width = '100%';
+                        
+                        // Add "none" option first
+                        const noneOption = document.createElement('option');
+                        noneOption.value = "none";
+                        noneOption.textContent = "none";
+                        projectSelect.appendChild(noneOption);
+                        
+                        // Add active projects
+                        projectsData.forEach(project => {
+                            const option = document.createElement('option');
+                            option.value = project.name;
+                            option.textContent = project.name;
+                            if (project.name === currentProject) {
+                                option.selected = true;
+                            }
+                            projectSelect.appendChild(option);
+                        });
+                        
+                        projectCell.innerHTML = '';
+                        projectCell.appendChild(projectSelect);
+        
+                        const levelSelect = document.createElement('select');
+                        levelSelect.style.width = '100%';
+                        levels.forEach(level => {
+                            const option = document.createElement('option');
+                            option.value = level;
+                            option.textContent = level;
+                            if (level === levelCell.textContent.trim()) {
+                                option.selected = true;
+                            }
+                            levelSelect.appendChild(option);
+                        });
+                        levelCell.innerHTML = '';
+                        levelCell.appendChild(levelSelect);
+                    }
+                }
+        
+                // Toggle editing state and button text
+                isEditing = !isEditing;
+                editButton.textContent = isEditing ? 'Save' : 'Edit';
+            }
+    
+            // Function to deactivate selected accounts
+            function deactivateSelected() {
+                const checkboxes = document.querySelectorAll('.account-checkbox:checked');
+                accountsToDelete = Array.from(checkboxes).map(checkbox => checkbox.dataset.id);
+        
+                if (accountsToDelete.length === 0) {
+                    showNotification('Please select accounts to delete', 'error');
+                    return;
+                }
+                document.getElementById('deleteConfirmModal').style.display = 'block';
+            }
+
+            function deleteSelected() {
+                const selectedCheckboxes = document.querySelectorAll('.account-checkbox:checked');
+                const selectedAccounts = Array.from(selectedCheckboxes).map(checkbox => checkbox.closest('tr').querySelector('td:first-child').textContent);
+                
+                if (selectedAccounts.length === 0) {
+                    showNotification('Please select accounts to delete', 'error');
+                    return;
+                }
+            
+                document.getElementById('deleteConfirmModal').style.display = 'block';
+            }
+    
+            function hideModal(modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+    
+            function confirmDelete() {
+                fetch('/deactivate-accounts', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ accountIds: accountsToDelete }),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showNotification('Accounts deleted successfully', 'success');
+                    hideModal('deleteConfirmModal');
+                    setTimeout(() => location.reload(), 1000);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('Error deleting accounts', 'error');
+                    hideModal('deleteConfirmModal');
+                });
+            }
+    
+            function cancelDelete() {
+                hideModal('deleteConfirmModal');
+                accountsToDelete = [];
+            }
+    
+            // Replace showErrorMessage and showSuccessMessage with showNotification
+            function showErrorMessage(message) {
+                showNotification(message, 'error');
+            }
+
+            function showSuccessMessage(message) {
+                showNotification(message, 'success');
+            }
+    
+            // Call fetchLevels when the page loads
+            window.onload = async () => {
+                await fetchProjects(); // Fetch projects first
+                fetchLevels(); // Then fetch levels
+            };
+
+            function loadProjects(callback) {
+                fetch('/get-active-projects') // Change to new endpoint for active projects
+                    .then(response => response.json())
+                    .then(data => {
+                        projectsData = data;
+                        if (callback) callback(data);
+                    })
+                    .catch(error => {
+                        console.error('Error loading projects:', error);
+                        showNotification('Error loading projects', 'error');
+                    });
+            }
+
+            function populateProjectDropdown(projectSelect, selectedProject = '') {
+                projectSelect.innerHTML = '<option value="">none</option>';
+                if (projectsData) {
+                    projectsData.forEach(project => {
+                        const option = document.createElement('option');
+                        option.value = project.name;
+                        option.textContent = project.name;
+                        option.selected = project.name === selectedProject;
+                        projectSelect.appendChild(option);
+                    });
+                }
+            }
+        </script>
+    </div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>FamiPlus - Management Website</title>
+</head>
+<body>
+
+    <!-- Header -->
+    <%- include('header') %>
+
+    <!-- Sidebar -->
+    <%- include('sidebar') %>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="logo">
+            <img id="an" src="/images/famiplus.png">
+            <div class="text">
+                <h1>FAMIPLUS</h1>
+                <h4>Management Website</h4> 
+            </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="content">
+            <h1>Home</h1>
+            <div class="search-bar1">
+                <button id="showAllBtn" class="all-btn" onclick="showAllArticles()">ALL</button>
+                <input type="text" id="searchInput" placeholder="Search..." onkeyup="searchArticles()">
+            </div>
+        
+            <div class="gallery" id="articleGallery">
+                <a href="#" class="item">
+                    <img src="/images/mon.jpg" alt="Hình ảnh 1">
+                    <div class="item-title">Chuyện chưa kể về 2 hàng tre bên lăng Bác</div>
+                </a>
+                <a href="#" class="item">
+                    <img src="/images/1.png" alt="Hình ảnh 2">
+                    <div class="item-title">Bài học lớn về thành công từ dự án Kênh đào Manchester</div>
+                </a>
+                <a href="#" class="item">
+                    <img src="/images/2.png" alt="Hình ảnh 3">
+                    <div class="item-title">Biến nhà bình thường thành nhà phòng, chống lũ chủ động</div>
+                </a>
+                <a href="#" class="item">
+                    <img src="/images/3.png" alt="Hình ảnh 4">
+                    <div class="item-title">Chuyện thiết kế cảnh quan quanh Lăng Bác
+                    </div>
+                </a>
+                <a href="#" class="item">
+                    <img src="/images/5.png" alt="Hình ảnh 5">
+                    <div class="item-title">Còn đâu chùa xưa…</div>
+                </a>
+                <a href="#" class="item">
+                    <img src="/images/4.png" alt="Hình ảnh 6">
+                    <div class="item-title">Chuyện ít biết về người chủ trì thiết kế cảnh quan lăng Bác Hồ</div>
+                </a>
+            </div>
+        </div>
+
+        <style>
+            .search-bar1 {
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                margin-bottom: 20px;
+            }
+            .all-btn {
+                padding: 10px 20px;
+                background-color: #4CAF50;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 16px;
+            }
+            .all-btn:hover {
+                background-color: #45a049;
+            }
+        </style>
+        
+    </div>
+
+    <script>
+        function searchArticles() {
+            const searchInput = document.getElementById('searchInput');
+            const filter = searchInput.value.toLowerCase();
+            const gallery = document.getElementById('articleGallery');
+            const articles = gallery.getElementsByClassName('item');
+
+            for (let article of articles) {
+                const titleElement = article.getElementsByClassName('item-title')[0];
+                const originalText = titleElement.getAttribute('data-original') || titleElement.innerText;
+                
+                if (!titleElement.getAttribute('data-original')) {
+                    titleElement.setAttribute('data-original', originalText);
+                }
+
+                if (filter) {
+                    const regex = new RegExp(`(${filter})`, 'gi');
+                    const highlightedText = originalText.replace(regex, '<span style="color: #0066cc;">$1</span>');
+                    titleElement.innerHTML = highlightedText;
+                    
+                    article.style.display = originalText.toLowerCase().includes(filter) ? "" : "none";
+                } else {
+                    titleElement.innerHTML = originalText;
+                    article.style.display = "";
+                }
+            }
+        }
+
+        function showAllArticles() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = '';
+            const articles = document.getElementsByClassName('item');
+            for (let article of articles) {
+                article.style.display = '';
+                const titleElement = article.getElementsByClassName('item-title')[0];
+                const originalText = titleElement.getAttribute('data-original');
+                if (originalText) {
+                    titleElement.innerHTML = originalText;
+                }
+            }
+        }
+
+        function logout() {
+            fetch('/logout', { method: 'POST' })
+                .then(() => window.location.href = '/login')
+                .catch(err => console.error('Error logging out:', err));
+        }
+    </script>
+
+</body>
+</html>
