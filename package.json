@@ -18,7 +18,7 @@
     "check": "node scripts/check-syntax.js",
     "backfill:file-metadata": "node scripts/backfill-file-metadata.js",
     "backfill:folder-tree": "node scripts/backfill-folder-tree.js",
-    "test": "npm run check"
+    "test": "npm run check && node --test test/files.test.js"
   },
   "keywords": [],
   "author": "",
