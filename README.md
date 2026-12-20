@@ -80,3 +80,7 @@ GET /health
 - New passwords are stored with `crypto.scrypt` hashes.
 - Existing plaintext passwords are still accepted once and upgraded to a hash after successful login.
 - Sensitive write/download/delete APIs require login and permission checks.
+
+## File management regression checks
+
+After `npm ci`, run `npm test` for syntax checks and six Node tests covering project paths, Vietnamese folder names, literal search patterns and batch ID validation. These helper tests run without MongoDB. They do not exercise route permissions.
